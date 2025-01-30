@@ -70,41 +70,41 @@ export function GigReview({
         },
         body: JSON.stringify(data),
       });
-
+  
+      const responseData = await response.json(); // Toujours parser la réponse
+  
       if (!response.ok) {
-        const errorData = await response.json();
-        console.error("Backend validation errors:", errorData.details);
-        throw new Error(errorData.error || "Failed to publish gig");
+        console.error("Backend validation errors:", responseData);
+  
+        // Vérifier si le backend envoie des détails sous forme de tableau
+        const errorMessages = Array.isArray(responseData.details)
+          ? responseData.details.map((err) => err.message).join("\n") // Joindre les erreurs
+          : responseData.error || "Failed to publish gig";
+  
+        throw new Error(errorMessages);
       }
-
-      const newGig = await response.json();
-      console.log("Gig published successfully:", newGig);
+  
+      console.log("Gig published successfully:", responseData);
+  
       Swal.fire({
         title: "Success!",
         text: "Gig published successfully!",
         icon: "success",
         confirmButtonText: "Great!",
       });
+  
     } catch (error) {
-      if (error instanceof Error) {
-        console.error("Error:", error.message);
-        Swal.fire({
-          title: "Error!",
-          text: error.message,
-          icon: "error",
-          confirmButtonText: "Try Again",
-        });
-      } else {
-        console.error("Unknown error:", error);
-        Swal.fire({
-          title: "Error!",
-          text: "An unknown error occurred.",
-          icon: "error",
-          confirmButtonText: "Okay",
-        });
-      }
+      console.error("Error:", error);
+  
+      Swal.fire({
+        title: "Error!",
+        text: error instanceof Error ? error.message : "An unknown error occurred.",
+        icon: "error",
+        confirmButtonText: "Try Again",
+      });
     }
   };
+  
 
   const renderValidationSummary = () => (
     <div className="mb-6 space-y-4">
