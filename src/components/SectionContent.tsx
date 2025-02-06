@@ -74,7 +74,7 @@ export function SectionContent({ section, data, onChange, errors, constants }: S
         return (
           <TeamStructure
             team={data.team}
-            onChange={(team) => onChange({ ...data, team })}
+            onChange={(team) => onChange({ ...data, team: { ...data.team, ...team } })}
           />
         );
 

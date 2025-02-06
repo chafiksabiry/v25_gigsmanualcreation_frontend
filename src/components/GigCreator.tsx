@@ -1,168 +1,187 @@
-import React, { useState } from 'react';
-import { AlertCircle, Brain, Save, Briefcase, FileText, Globe2, DollarSign, Users, Target, ArrowRight } from 'lucide-react';
-import { GigReview } from './GigReview';
-import { ValidationMessage } from './ValidationMessage';
-import { SectionContent } from './SectionContent';
-import { analyzeTitleAndGenerateDescription } from '../lib/ai';
-import { validateGigData } from '../lib/validation';
-import { GigData } from '../types';
-import { predefinedOptions } from '../lib/guidance';
-import { AIDialog } from './AIDialog';
-import { supabase } from '../lib/supabase';
+import React, { useState } from "react";
+import {
+  AlertCircle,
+  Brain,
+  Save,
+  Briefcase,
+  FileText,
+  Globe2,
+  DollarSign,
+  Users,
+  Target,
+  ArrowRight,
+} from "lucide-react";
+import { GigReview } from "./GigReview";
+import { ValidationMessage } from "./ValidationMessage";
+import { SectionContent } from "./SectionContent";
+import { analyzeTitleAndGenerateDescription } from "../lib/ai";
+import { validateGigData } from "../lib/validation";
+import { GigData } from "../types";
+import { predefinedOptions } from "../lib/guidance";
+import { AIDialog } from "./AIDialog";
+import { supabase } from "../lib/supabase";
 
 const sections = [
-  { id: 'basic', label: 'Basic Info', icon: Briefcase },
-  { id: 'schedule', label: 'Schedule', icon: Globe2 },
-  { id: 'commission', label: 'Commission', icon: DollarSign },
-  { id: 'leads', label: 'Leads', icon: Target },
-  { id: 'skills', label: 'Skills', icon: Brain },
-  { id: 'team', label: 'Team', icon: Users },
-  { id: 'docs', label: 'Documentation', icon: FileText }
+  { id: "basic", label: "Basic Info", icon: Briefcase },
+  { id: "schedule", label: "Schedule", icon: Globe2 },
+  { id: "commission", label: "Commission", icon: DollarSign },
+  { id: "leads", label: "Leads", icon: Target },
+  { id: "skills", label: "Skills", icon: Brain },
+  { id: "team", label: "Team", icon: Users },
+  { id: "docs", label: "Documentation", icon: FileText },
 ];
 
 const initialGigData: GigData = {
-  title: '',
-  description: '',
-  category: '',
+  title: "",
+  description: "",
+  category: "",
   callTypes: [],
   highlights: [],
   requirements: {
     essential: [],
-    preferred: []
+    preferred: [],
   },
   benefits: [],
   schedule: {
     days: [],
-    hours: '',
+    hours: "",
     timeZones: [],
     flexibility: [],
     minimumHours: {
       daily: undefined,
       weekly: undefined,
-      monthly: undefined
-    }
+      monthly: undefined,
+    },
   },
   commission: {
-    base: '',
-    baseAmount: '',
-    bonus: '',
-    bonusAmount: '',
-    structure: '',
-    currency: '',
+    base: "",
+    baseAmount: "",
+    bonus: "",
+    bonusAmount: "",
+    structure: "",
+    currency: "",
     minimumVolume: {
-      amount: '',
-      period: '',
-      unit: ''
+      amount: "",
+      period: "",
+      unit: "",
     },
     transactionCommission: {
-      type: '',
-      amount: ''
+      type: "",
+      amount: "",
     },
-    kpis: []
+    kpis: [],
   },
   leads: {
     types: [
-      { type: 'hot', percentage: 0, description: '' },
-      { type: 'warm', percentage: 0, description: '' },
-      { type: 'cold', percentage: 0, description: '' }
+      { type: "hot", percentage: 0, description: "" },
+      { type: "warm", percentage: 0, description: "" },
+      { type: "cold", percentage: 0, description: "" },
     ],
     sources: [],
     distribution: {
-      method: '',
-      rules: []
+      method: "",
+      rules: [],
     },
-    qualificationCriteria: []
+    qualificationCriteria: [],
   },
   skills: {
     languages: [],
     soft: [],
     professional: [],
     technical: [],
-    certifications: []
+    certifications: [],
   },
   seniority: {
-    level: '',
-    yearsExperience: ''
+    level: "",
+    yearsExperience: "",
   },
   team: {
-    size: '',
+    size: "",
     structure: [],
     territories: [],
     reporting: {
-      to: '',
-      frequency: ''
+      to: "",
+      frequency: "",
     },
-    collaboration: []
+    collaboration: [],
   },
   tools: {
     provided: [],
-    required: []
+    required: [],
   },
   training: {
     initial: {
-      duration: '',
-      format: '',
-      topics: []
+      duration: "",
+      format: "",
+      topics: [],
     },
     ongoing: {
-      frequency: '',
-      format: '',
-      topics: []
+      frequency: "",
+      format: "",
+      topics: [],
     },
-    support: []
+    support: [],
   },
   metrics: {
     kpis: [],
     targets: {},
     reporting: {
-      frequency: '',
-      metrics: []
-    }
+      frequency: "",
+      metrics: [],
+    },
   },
   documentation: {
     product: [],
     process: [],
-    training: []
+    training: [],
   },
   compliance: {
     requirements: [],
     certifications: [],
-    policies: []
+    policies: [],
   },
   equipment: {
     required: [],
-    provided: []
-  }
+    provided: [],
+  },
 };
 
 export function GigCreator() {
-  const [currentSection, setCurrentSection] = useState('basic');
+  const [currentSection, setCurrentSection] = useState("basic");
   const [gigData, setGigData] = useState<GigData>(initialGigData);
   const [showAIDialog, setShowAIDialog] = useState(false);
   const [isReviewing, setIsReviewing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
-  const [validationErrors, setValidationErrors] = useState<{ [key: string]: string[] }>({});
+  const [validationErrors, setValidationErrors] = useState<{
+    [key: string]: string[];
+  }>({});
   const [isSaving, setIsSaving] = useState(false);
 
   const validation = validateGigData(gigData);
-  const currentSectionHasErrors = Object.keys(validation.errors).some(key => key === currentSection);
-  const currentSectionHasWarnings = Object.keys(validation.warnings).some(key => key === currentSection);
+  const currentSectionHasErrors = Object.keys(validation.errors).some(
+    (key) => key === currentSection
+  );
+  const currentSectionHasWarnings = Object.keys(validation.warnings).some(
+    (key) => key === currentSection
+  );
   const isLastSection = currentSection === sections[sections.length - 1].id;
 
   const handleAISuggest = async () => {
     if (!gigData.title) {
-      setValidationErrors({ title: ['Please enter a title first'] });
+      setValidationErrors({ title: ["Please enter a title first"] });
       return;
     }
 
     setAnalyzing(true);
     try {
-      const suggestions = await analyzeTitleAndGenerateDescription(gigData.title);
-      setGigData(prev => ({
+      const suggestions = await analyzeTitleAndGenerateDescription(
+        gigData.title
+      );
+      setGigData((prev) => ({
         ...prev,
-        ...suggestions
+        ...suggestions,
       }));
       setShowAIDialog(false);
     } catch (error: any) {
@@ -178,7 +197,7 @@ export function GigCreator() {
 
     try {
       const { data, error } = await supabase
-        .from('gigs')
+        .from("gigs")
         .insert({
           title: gigData.title,
           description: gigData.description,
@@ -188,7 +207,7 @@ export function GigCreator() {
           schedule_days: gigData.schedule.days,
           schedule_hours: gigData.schedule.hours,
           schedule_timezone: gigData.schedule.timeZones,
-          schedule_flexibility: gigData.schedule.flexibility.join(', '),
+          schedule_flexibility: gigData.schedule.flexibility.join(", "),
           commission_base: gigData.commission.base,
           commission_base_amount: gigData.commission.baseAmount,
           commission_bonus: gigData.commission.bonus,
@@ -199,7 +218,7 @@ export function GigCreator() {
           team_structure: gigData.team.structure,
           team_territories: gigData.team.territories,
           prerequisites: [],
-          call_types: gigData.callTypes
+          call_types: gigData.callTypes,
         })
         .select()
         .single();
@@ -208,75 +227,77 @@ export function GigCreator() {
 
       if (data) {
         // Insert skills
-        if (gigData.skills.languages.length > 0 || 
-            gigData.skills.professional.length > 0 || 
-            gigData.skills.technical.length > 0) {
+        if (
+          gigData.skills.languages.length > 0 ||
+          gigData.skills.professional.length > 0 ||
+          gigData.skills.technical.length > 0
+        ) {
           const skillsToInsert = [
-            ...gigData.skills.languages.map(lang => ({
+            ...gigData.skills.languages.map((lang) => ({
               gig_id: data.id,
-              category: 'language',
+              category: "language",
               name: lang.name,
-              level: lang.level
+              level: lang.level,
             })),
-            ...gigData.skills.professional.map(skill => ({
+            ...gigData.skills.professional.map((skill) => ({
               gig_id: data.id,
-              category: 'professional',
-              name: skill
+              category: "professional",
+              name: skill,
             })),
-            ...gigData.skills.technical.map(skill => ({
+            ...gigData.skills.technical.map((skill) => ({
               gig_id: data.id,
-              category: 'technical',
-              name: skill
-            }))
+              category: "technical",
+              name: skill,
+            })),
           ];
 
           const { error: skillsError } = await supabase
-            .from('gig_skills')
+            .from("gig_skills")
             .insert(skillsToInsert);
 
           if (skillsError) throw skillsError;
         }
 
         // Insert leads
-        if (gigData.leads.types.some(lead => lead.percentage > 0)) {
-          const { error: leadsError } = await supabase
-            .from('gig_leads')
-            .insert(gigData.leads.types.map(lead => ({
+        if (gigData.leads.types.some((lead) => lead.percentage > 0)) {
+          const { error: leadsError } = await supabase.from("gig_leads").insert(
+            gigData.leads.types.map((lead) => ({
               gig_id: data.id,
               lead_type: lead.type,
               percentage: lead.percentage,
               description: lead.description,
-              sources: gigData.leads.sources
-            })));
+              sources: gigData.leads.sources,
+            }))
+          );
 
           if (leadsError) throw leadsError;
         }
 
         // Insert documentation
         const docsToInsert = [
-          ...gigData.documentation.product.map(doc => ({
+          ...gigData.documentation.product.map((doc) => ({
             gig_id: data.id,
-            doc_type: 'product',
+            doc_type: "product",
             name: doc.name,
-            url: doc.url
+            url: doc.url,
           })),
-          ...gigData.documentation.process.map(doc => ({
+          ...gigData.documentation.process.map((doc) => ({
             gig_id: data.id,
-            doc_type: 'process',
+            doc_type: "process",
             name: doc.name,
-            url: doc.url
+            url: doc.url,
           })),
-          ...gigData.documentation.training.map(doc => ({
+          ...gigData.documentation.training.map((doc) => ({
             gig_id: data.id,
-            doc_type: 'training',
+            doc_type: "training",
             name: doc.name,
-            url: doc.url
-          }))
+            url: doc.url,
+          })),
         ];
 
         if (docsToInsert.length > 0) {
           const { error: docsError } = await supabase
-            .from('gig_documentation')
+            .from("gig_documentation")
             .insert(docsToInsert);
 
           if (docsError) throw docsError;
@@ -284,12 +305,12 @@ export function GigCreator() {
 
         // Reset form
         setGigData(initialGigData);
-        setCurrentSection('basic');
+        setCurrentSection("basic");
         setIsReviewing(false);
       }
     } catch (error: any) {
-      console.error('Error creating gig:', error);
-      setSubmitError('Failed to create gig. Please try again.');
+      console.error("Error creating gig:", error);
+      setSubmitError("Failed to create gig. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -299,19 +320,19 @@ export function GigCreator() {
     setIsSaving(true);
     try {
       // Save current progress to local storage
-      localStorage.setItem('gigDraft', JSON.stringify(gigData));
+      localStorage.setItem("gigDraft", JSON.stringify(gigData));
       // Show success message
-      alert('Progress saved successfully!');
+      alert("Progress saved successfully!");
     } catch (error) {
-      console.error('Error saving progress:', error);
-      alert('Failed to save progress. Please try again.');
+      console.error("Error saving progress:", error);
+      alert("Failed to save progress. Please try again.");
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleNext = () => {
-    const currentIndex = sections.findIndex(s => s.id === currentSection);
+    const currentIndex = sections.findIndex((s) => s.id === currentSection);
     if (currentIndex < sections.length - 1) {
       const validation = validateGigData(gigData);
       const sectionErrors = validation.errors[currentSection];
@@ -355,7 +376,9 @@ export function GigCreator() {
             className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-300 hover:bg-gray-50"
           >
             <Save className="w-5 h-5 text-gray-600" />
-            <span className="text-gray-700">{isSaving ? 'Saving...' : 'Save Progress'}</span>
+            <span className="text-gray-700">
+              {isSaving ? "Saving..." : "Save Progress"}
+            </span>
           </button>
           <button
             onClick={() => setShowAIDialog(true)}
@@ -382,8 +405,8 @@ export function GigCreator() {
                 onClick={() => setCurrentSection(section.id)}
                 className={`flex items-center gap-2 py-4 px-3 border-b-2 font-medium text-sm ${
                   currentSection === section.id
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    ? "border-blue-500 text-blue-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                 }`}
               >
                 <section.icon className="w-5 h-5" />
@@ -405,7 +428,9 @@ export function GigCreator() {
           <div className="mt-6 flex justify-between">
             <button
               onClick={() => {
-                const currentIndex = sections.findIndex(s => s.id === currentSection);
+                const currentIndex = sections.findIndex(
+                  (s) => s.id === currentSection
+                );
                 if (currentIndex > 0) {
                   setCurrentSection(sections[currentIndex - 1].id);
                 }
@@ -419,12 +444,12 @@ export function GigCreator() {
               onClick={handleNext}
               className={`px-4 py-2 rounded-md flex items-center gap-2 ${
                 currentSectionHasErrors
-                  ? 'bg-gray-400 text-white cursor-not-allowed'
-                  : 'bg-blue-600 text-white hover:bg-blue-700'
+                  ? "bg-gray-400 text-white cursor-not-allowed"
+                  : "bg-blue-600 text-white hover:bg-blue-700"
               }`}
               disabled={currentSectionHasErrors}
             >
-              <span>{isLastSection ? 'Review Gig Details' : 'Next'}</span>
+              <span>{isLastSection ? "Review Gig Details" : "Next"}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
