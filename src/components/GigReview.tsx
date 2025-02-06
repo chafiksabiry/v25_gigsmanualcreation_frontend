@@ -61,7 +61,7 @@ export function GigReview({
 
     try {
       // Envoi de la requête POST
-      const response = await fetch(`${import.meta.env.API_URL}/gigs`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/gigs`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
