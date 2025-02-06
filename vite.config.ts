@@ -15,7 +15,7 @@ export default defineConfig({
     qiankun('app-name', { useDevMode: true }), // Plugin Qiankun, si utilisé
   ],
   server: {
-    port: 5176, // Set the development server to use port 5172
+    port: 5177, // Set the development server to use port 5172
     cors: true, // Enable CORS to allow cross-origin requests
     headers: {
       'Access-Control-Allow-Origin': '*', // Required for Qiankun cross-origin isolation
