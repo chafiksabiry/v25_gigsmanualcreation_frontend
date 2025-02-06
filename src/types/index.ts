@@ -130,9 +130,9 @@ export interface GigData {
     };
   };
   documentation: {
-    product: Array<{ name: string; url?: string }>;
-    process: Array<{ name: string; url?: string }>;
-    training: Array<{ name: string; url?: string }>;
+    product: Array<{ name: string; url: string }>;
+    process: Array<{ name: string; url: string }>;
+    training: Array<{ name: string; url: string }>;
   };
   compliance: {
     requirements: string[];

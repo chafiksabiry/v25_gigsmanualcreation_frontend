@@ -1,4 +1,3 @@
-
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
@@ -29,8 +28,8 @@ export default defineConfig({
     cssCodeSplit: true, // Enable CSS splitting for modular builds
     rollupOptions: {
       output: {
-        format: 'system', // Use SystemJS for Qiankun integration
-        entryFileNames: '[name].js', // Output JavaScript files with `.js` extensions
+        format: 'es', // Necessary for Qiankun integration
+        entryFileNames : '[name].js',
         chunkFileNames: '[name].js',
         assetFileNames: '[name].[ext]',
       },

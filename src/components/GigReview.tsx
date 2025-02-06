@@ -23,11 +23,7 @@ import {
   Laptop,
   Shield,
   ArrowLeft,
-  Save,
   Coins,
-  Percent,
-  BarChart,
-  Zap,
   BookOpen,
 } from "lucide-react";
 import { GigData } from "../types";
@@ -62,49 +58,50 @@ export function GigReview({
 
   const handlePublish = async () => {
     console.log("Sending data:", data);
+
     try {
-      const response = await fetch("http://localhost:3000/api/gigs", {
+      // Envoi de la requête POST
+      const response = await fetch(`${import.meta.env.API_URL}/gigs`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
       });
-  
-      const responseData = await response.json(); // Toujours parser la réponse
-  
+
+      // Vérification du statut HTTP de la réponse
       if (!response.ok) {
-        console.error("Backend validation errors:", responseData);
-  
-        // Vérifier si le backend envoie des détails sous forme de tableau
-        const errorMessages = Array.isArray(responseData.details)
-          ? responseData.details.map((err) => err.message).join("\n") // Joindre les erreurs
-          : responseData.error || "Failed to publish gig";
-  
-        throw new Error(errorMessages);
+        // Si la réponse n'est pas correcte (code HTTP 2xx), on lève une erreur
+        throw new Error(
+          `Error: ${response.statusText} (Status: ${response.status})`
+        );
       }
-  
+
+      // Récupération des données de la réponse
+      const responseData = await response.json();
+
       console.log("Gig published successfully:", responseData);
-  
+
+      // Affichage d'un message de succès avec Swal
       Swal.fire({
         title: "Success!",
         text: "Gig published successfully!",
         icon: "success",
         confirmButtonText: "Great!",
       });
-  
     } catch (error) {
+      // Gestion des erreurs, qu'elles viennent du serveur ou du réseau
       console.error("Error:", error);
-  
+
       Swal.fire({
         title: "Error!",
-        text: error instanceof Error ? error.message : "An unknown error occurred.",
+        text:
+          error instanceof Error ? error.message : "An unknown error occurred.",
         icon: "error",
         confirmButtonText: "Try Again",
       });
     }
   };
-  
 
   const renderValidationSummary = () => (
     <div className="mb-6 space-y-4">
@@ -656,46 +653,32 @@ export function GigReview({
             </div>
 
             {/* Documentation */}
-            {Object.values(data.documentation).some(
-              (docs) => docs.length > 0
-            ) && (
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                <div className="border-b border-gray-200 bg-gray-50 px-6 py-4">
-                  <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-gray-600" />
-                    Documentation
-                  </h2>
+            {Object.entries(data.documentation).map(([type, docs]) => {
+              if (docs.length === 0) return null;
+              return (
+                <div key={type}>
+                  <h3 className="text-sm font-medium text-gray-700 capitalize mb-2">
+                    {type} Documentation
+                  </h3>
+                  <ul className="space-y-2">
+                    {docs.map((doc, index) => (
+                      <li key={index}>
+                        <a
+                          href={doc.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800"
+                        >
+                          <FileText className="w-4 h-4" />
+                          <span className="flex-1">{doc.name}</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="p-6 space-y-4">
-                  {Object.entries(data.documentation).map(([type, docs]) => {
-                    if (docs.length === 0) return null;
-                    return (
-                      <div key={type}>
-                        <h3 className="text-sm font-medium text-gray-700 capitalize mb-2">
-                          {type} Documentation
-                        </h3>
-                        <ul className="space-y-2">
-                          {docs.map((doc, index) => (
-                            <li key={index}>
-                              <a
-                                href={doc.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800"
-                              >
-                                <FileText className="w-4 h-4" />
-                                <span className="flex-1">{doc.name}</span>
-                                <ArrowRight className="w-3 h-3" />
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+              );
+            })}
           </div>
         </div>
       </div>

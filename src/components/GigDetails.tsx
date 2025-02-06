@@ -6,7 +6,6 @@ import {
   GraduationCap, Award, Laptop, Shield, BookOpen
 } from 'lucide-react';
 import { GigData } from '../types';
-import { predefinedOptions } from '../lib/guidance';
 
 interface GigDetailsProps {
   data: GigData;
