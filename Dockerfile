@@ -19,6 +19,6 @@ RUN npm run build
 
 RUN npm install -g serve
 
-EXPOSE 5175
+EXPOSE 5178
 
-CMD ["serve", "-s", "dist", "-l", "5175"]
+CMD ["serve", "-s", "dist", "-l", "5178"]
