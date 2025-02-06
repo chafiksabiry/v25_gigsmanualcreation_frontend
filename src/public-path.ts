@@ -1,3 +1,4 @@
+// Extend the global `Window` interface to include qiankun-specific properties
 declare global {
     interface Window {
       __POWERED_BY_QIANKUN__?: boolean; // Optional since it might not always be defined

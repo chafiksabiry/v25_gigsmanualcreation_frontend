@@ -1,11 +1,5 @@
+import React from 'react';
 import { StrictMode } from 'react';
-
-// Extend the Window interface to include __POWERED_BY_QIANKUN__
-declare global {
-  interface Window {
-    __POWERED_BY_QIANKUN__?: boolean;
-  }
-}
 import { createRoot, Root } from 'react-dom/client';
 import App from './App';
 import './index.css';
@@ -35,9 +29,9 @@ function render(props: { container?: HTMLElement }) {
   }
 
   root.render(
-    <StrictMode>
+    <React.StrictMode>
       <App />
-    </StrictMode>
+    </React.StrictMode>
   );
 }
 
