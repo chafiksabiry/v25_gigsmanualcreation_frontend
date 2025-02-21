@@ -1,71 +1,57 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
+import path, { resolve } from 'path';
+import { fileURLToPath } from 'url';
 import qiankun from 'vite-plugin-qiankun';
-import * as cheerio from 'cheerio';
 
-const removeReactRefreshScript = () => {
-  return {
-    name: 'remove-react-refresh',
-    transformIndexHtml(html: any) {
-      const $ = cheerio.load(html);
-      $('script[src="/@react-refresh"]').remove();
-      return $.html();
-    },
-  };
-};
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
-  const isQiankun = env.QIANKUN === 'true';
 
-  return {
-    base: isQiankun ? './' : 'http://38.242.208.242:5178/',
-    plugins: [
-      react({
-        jsxRuntime: mode === 'development' ? 'automatic' : 'classic',
-      }),
-      qiankun('app5', {
-        useDevMode: true,
-      }),
-      removeReactRefreshScript(),
-    ],
-    define: {
-      'import.meta.env': env,
+const isQiankun = process.env.QIANKUN === 'true'; // Use an environment variable to differentiate modes
+
+export default defineConfig({
+  base: isQiankun ? './' : '/', // Set base path dynamically for qiankun compatibility
+  plugins: [
+    react({
+      // Disable React Fast Refresh in production build
+      jsxRuntime: process.env.NODE_ENV === 'development' ? 'automatic' : 'classic', // Use jsxRuntime instead of fastRefresh
+    }),
+    qiankun('app-name', { useDevMode: true }), // Plugin Qiankun, si utilisé
+  ],
+  server: {
+    port: 5178, // Set the development server to use port 5178
+    cors: true, // Enable CORS to allow cross-origin requests
+    headers: {
+      'Access-Control-Allow-Origin': '*', // Required for Qiankun cross-origin isolation
     },
-    server: {
-      port: 5178,
-      cors: true,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
+    hmr: false, // Disable Hot Module Replacement (HMR) to prevent issues with Qiankun
+  },
+  build: {
+    target: 'esnext', // Ensure compatibility with modern browsers for qiankun
+    modulePreload: true,
+    cssCodeSplit: true, // Enable CSS splitting for modular builds
+    rollupOptions: {
+      output: {
+        format: 'es', // Necessary for Qiankun integration
+        entryFileNames : '[name].js',
+        chunkFileNames: '[name].js',
+        assetFileNames: '[name].[ext]',
       },
-      hmr: false,
-      fs: {
-        strict: true,
-      },
+      external: isQiankun
+        ? ['react', 'react-dom'] // Treat React and ReactDOM as external to avoid duplication in host and microfrontend
+        : [],
     },
-    build: {
-      target: 'esnext',
-      cssCodeSplit: false,
-      rollupOptions: {
-        output: {
-          format: 'umd',
-          name: 'app5',
-          entryFileNames: 'index.js',
-          chunkFileNames: 'chunk-[name].js',
-          assetFileNames: (assetInfo) =>
-            assetInfo.name.endsWith('.css') ? 'index.css' : '[name].[ext]',
-        },
-      },
+    outDir: 'dist', // Output directory for the build files
+    sourcemap: true, // Generate source maps for debugging (optional)
+    
+  },
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, 'src'), // Alias for cleaner imports
     },
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, 'src'),
-      },
-    },
-  };
+  },
+  optimizeDeps: {
+    exclude: isQiankun ? ['react', 'react-dom'] : [], // Exclude dependencies to prevent duplication in Qiankun
+  },
 });
-
-function __dirname(__dirname: any,arg1: string) {
-throw new Error('Function not implemented.');
-}
