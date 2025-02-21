@@ -385,7 +385,8 @@ export function GigCreator() {
             className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-300 hover:bg-gray-50"
           >
             <Brain className="w-5 h-5 text-blue-600" />
-            <span className="text-gray-700">AI Assist</span>
+            {/* A comment */}
+            <span className="text-gray-700">Create with AI assist</span>
           </button>
         </div>
       </div>
