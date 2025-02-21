@@ -4,7 +4,6 @@ import path from 'path';
 import qiankun from 'vite-plugin-qiankun';
 import * as cheerio from 'cheerio';
 
-// Plugin to remove React Refresh preamble
 const removeReactRefreshScript = () => {
   return {
     name: 'remove-react-refresh',
@@ -18,9 +17,10 @@ const removeReactRefreshScript = () => {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const isQiankun = env.QIANKUN === 'true';
 
   return {
-    base: 'http://38.242.208.242:5178/',
+    base: isQiankun ? './' : 'http://38.242.208.242:5178/',
     plugins: [
       react({
         jsxRuntime: 'classic',
@@ -28,18 +28,18 @@ export default defineConfig(({ mode }) => {
       qiankun('app5', {
         useDevMode: true,
       }),
-      removeReactRefreshScript(), // Add the script removal plugin
+      removeReactRefreshScript(),
     ],
 
     define: {
       'import.meta.env': env,
     },
     server: {
-      port: 5178,
+      port: isQiankun ? 5179 : 5178,
       cors: true,
       hmr: false,
       fs: {
-        strict: true, // Ensure static assets are correctly resolved
+        strict: true,
       },
     },
     build: {
@@ -49,15 +49,10 @@ export default defineConfig(({ mode }) => {
         output: {
           format: 'umd',
           name: 'app5',
-          entryFileNames: 'index.js', // Fixed name for the JS entry file
-          chunkFileNames: 'chunk-[name].js', // Fixed name for chunks
-          assetFileNames: (assetInfo) => {
-            // Ensure CSS files are consistently named
-            if (assetInfo.name.endsWith('.css')) {
-              return 'index.css';
-            }
-            return '[name].[ext]'; // Default for other asset types
-          },
+          entryFileNames: 'index.js',
+          chunkFileNames: 'chunk-[name].js',
+          assetFileNames: (assetInfo) =>
+            assetInfo.name.endsWith('.css') ? 'index.css' : '[name].[ext]',
         },
       },
     },
