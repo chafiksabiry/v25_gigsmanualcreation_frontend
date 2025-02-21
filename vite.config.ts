@@ -23,20 +23,22 @@ export default defineConfig(({ mode }) => {
     base: isQiankun ? './' : 'http://38.242.208.242:5178/',
     plugins: [
       react({
-        jsxRuntime: 'classic',
+        jsxRuntime: mode === 'development' ? 'automatic' : 'classic',
       }),
       qiankun('app5', {
         useDevMode: true,
       }),
       removeReactRefreshScript(),
     ],
-
     define: {
       'import.meta.env': env,
     },
     server: {
-      port: isQiankun ? 5179 : 5178,
+      port: 5178,
       cors: true,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+      },
       hmr: false,
       fs: {
         strict: true,
@@ -63,3 +65,7 @@ export default defineConfig(({ mode }) => {
     },
   };
 });
+
+function __dirname(__dirname: any,arg1: string) {
+throw new Error('Function not implemented.');
+}
