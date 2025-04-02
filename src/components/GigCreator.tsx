@@ -313,6 +313,7 @@ export function GigCreator() {
       setSubmitError("Failed to create gig. Please try again.");
     } finally {
       setIsSubmitting(false);
+      window.location.href="/gigs";
     }
   };
 
@@ -361,6 +362,7 @@ export function GigCreator() {
         onSubmit={handleSubmit}
         isSubmitting={isSubmitting}
         onBack={() => setIsReviewing(false)}
+        
       />
     );
   }
@@ -381,7 +383,7 @@ export function GigCreator() {
             </span>
           </button>
           <button
-            onClick={() => (window.location.href="/app6")}
+            onClick={() => (window.location.href="/gigsai")}
             className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-300 hover:bg-gray-50"
           >
             <Brain className="w-5 h-5 text-blue-600" />
