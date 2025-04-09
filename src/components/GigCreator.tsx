@@ -230,7 +230,8 @@ export function GigCreator() {
         if (
           gigData.skills.languages.length > 0 ||
           gigData.skills.professional.length > 0 ||
-          gigData.skills.technical.length > 0
+          gigData.skills.technical.length > 0 ||
+          gigData.skills.soft.length > 0
         ) {
           const skillsToInsert = [
             ...gigData.skills.languages.map((lang) => ({
@@ -247,6 +248,11 @@ export function GigCreator() {
             ...gigData.skills.technical.map((skill) => ({
               gig_id: data.id,
               category: "technical",
+              name: skill,
+            })),
+            ...gigData.skills.soft.map((skill) => ({
+              gig_id: data.id,
+              category: "soft",
               name: skill,
             })),
           ];
