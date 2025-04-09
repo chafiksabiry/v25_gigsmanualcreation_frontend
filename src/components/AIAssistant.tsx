@@ -1,6 +1,6 @@
 import React from 'react';
 import { Brain } from 'lucide-react';
-import { aiPrompts } from '../lib/guidance';
+import { prompts as aiPrompts } from '../lib/guidance';
 
 interface AIAssistantProps {
   section: keyof typeof aiPrompts;

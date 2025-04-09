@@ -35,6 +35,7 @@ type GigFormData = {
     soft: string[];
     professional: string[];
     industry: string[];
+    technical: string[];
   };
   seniority: {
     level: string;
@@ -105,6 +106,11 @@ export function GigForm() {
         ...data.skills.industry.map(skill => ({
           gig_id: gig.id,
           category: 'industry',
+          name: skill
+        })),
+        ...data.skills.technical.map(skill => ({
+          gig_id: gig.id,
+          category: 'technical',
           name: skill
         }))
       ];
