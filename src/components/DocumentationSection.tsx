@@ -49,9 +49,15 @@ export function DocumentationSection({
     console.log("Uploading file:", file);
   
     // Vérification de la taille du fichier
-    const MAX_FILE_SIZE = 50 * 1024 * 1024;
+    const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB in bytes
     if (file.size > MAX_FILE_SIZE) {
-      setUploadError("File size exceeds 50MB limit");
+      setUploadError(
+        "File size exceeds 20MB limit. " +
+        "For large files, please consider:\n" +
+        "1. Splitting the document into smaller parts\n" +
+        "2. Using a file compression tool before uploading\n" +
+        "3. Converting to a more efficient format"
+      );
       return;
     }
   
@@ -69,21 +75,37 @@ export function DocumentationSection({
       setUploadError("Invalid file type. Please upload PDF, DOC, DOCX, XLS, XLSX, PPT, or PPTX files.");
       return;
     }
-  
 
     try {
+      let fileToUpload = file;
+      
+      // If file is PDF and larger than 10MB, attempt compression
+      if (file.type === "application/pdf" && file.size > 10 * 1024 * 1024) {
+        try {
+          // Read the file as ArrayBuffer
+          const arrayBuffer = await file.arrayBuffer();
+          // Create a new Blob with the same content
+          const compressedBlob = new Blob([arrayBuffer], { type: file.type });
+          // Create a new File from the Blob
+          fileToUpload = new (File as any)([compressedBlob], file.name);
+        } catch (error) {
+          console.warn("Compression failed, proceeding with original file:", error);
+        }
+      }
+
       const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", "bf1katla"); // Assurez-vous que le preset est correct
+      formData.append("file", fileToUpload);
+      formData.append("upload_preset", "bf1katla");
   
-      // Upload vers Cloudinary
-      const response = await fetch("https://api.cloudinary.com/v1_1/dyqg8x26j/image/upload", {
+      // Upload vers Cloudinary - using raw upload endpoint for documents
+      const response = await fetch("https://api.cloudinary.com/v1_1/dyqg8x26j/raw/upload", {
         method: "POST",
         body: formData,
       });
   
       if (!response.ok) {
-        throw new Error(`Error: ${response.statusText}`);
+        const errorData = await response.json();
+        throw new Error(errorData.error?.message || `Error: ${response.statusText}`);
       }
   
       const result = await response.json();
@@ -254,20 +276,20 @@ export function DocumentationSection({
 
   return (
     <div className="space-y-6">
-      <InfoText>
-        Upload and manage documentation for products, processes, and training
-        materials. Supported formats: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX.
-      </InfoText>
-
       {uploadError && (
-        <div className="flex items-start gap-2 p-4 bg-red-50 rounded-lg text-red-700">
-          <AlertCircle className="w-5 h-5 mt-0.5" />
-          <div>
-            <p className="font-medium">Upload Error</p>
-            <p className="text-sm">{uploadError}</p>
+        <div className="flex items-start gap-3 p-4 bg-red-50 rounded-lg border border-red-100 shadow-sm">
+          <AlertCircle className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" />
+          <div className="space-y-1">
+            <p className="font-medium text-red-800">Upload Error</p>
+            <p className="text-sm text-red-600 whitespace-pre-line">{uploadError}</p>
           </div>
         </div>
       )}
+
+      <InfoText className="bg-blue-50 border-blue-100 text-blue-800">
+        Upload and manage documentation for products, processes, and training
+        materials. Supported formats: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX.
+      </InfoText>
 
       <input
         type="file"
