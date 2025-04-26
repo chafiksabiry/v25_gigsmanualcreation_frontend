@@ -29,6 +29,8 @@ import {
 import { GigData } from "../types";
 import { predefinedOptions } from "../lib/guidance";
 import { validateGigData } from "../lib/validation";
+import { getCompanyIdByUserId } from "../lib/company";
+import Cookies from "js-cookie";
 
 interface GigReviewProps {
   data: GigData;
@@ -60,13 +62,37 @@ export function GigReview({
     console.log("Sending data:", data);
 
     try {
-      // Envoi de la requête POST
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/gigs`, {
+      const isStandalone = import.meta.env.VITE_STANDALONE === 'true';
+      console.log('ConfirmGig - isStandalone 3 :', isStandalone);
+      const userId = isStandalone ? import.meta.env.VITE_USER_ID : Cookies.get('userId');
+      
+      if (!userId) {
+        throw new Error('User ID not found in cookies');
+      }
+
+      // Get companyId based on userId
+      const companyId = await getCompanyIdByUserId(userId);
+
+      console.log('userId:', userId);
+      console.log('companyId:', companyId);
+
+      const gigDataWithIds = {
+        ...data,
+        userId,
+        companyId
+      };
+
+      console.log('Starting to save gig data:', gigDataWithIds);
+      
+      const apiUrl = import.meta.env.VITE_API_URL;
+      console.log('Using API URL:', apiUrl);
+      
+      const response = await fetch(`${apiUrl}/gigs`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(gigDataWithIds),
       });
 
       // Vérification du statut HTTP de la réponse
