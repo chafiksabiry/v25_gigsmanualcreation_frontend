@@ -4,6 +4,7 @@ export interface GigData {
   title: string;
   description: string;
   category: string;
+  destination_zone: string[];
   callTypes: string[];
   highlights: string[];
   requirements: {

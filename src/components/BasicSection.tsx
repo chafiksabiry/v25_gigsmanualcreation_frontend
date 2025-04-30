@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { InfoText } from './InfoText';
 import { predefinedOptions } from '../lib/guidance';
-import { Briefcase, GraduationCap, Target, BookOpen, Brain } from 'lucide-react';
+import { Briefcase, GraduationCap, Target, BookOpen, Brain, Globe, Search } from 'lucide-react';
 
 interface BasicSectionProps {
   data: {
     title: string;
     description: string;
     category: string;
+    destination_zone: string[];
     seniority: {
       level: string;
       yearsExperience: string;
@@ -18,6 +19,36 @@ interface BasicSectionProps {
 }
 
 export function BasicSection({ data, onChange, errors }: BasicSectionProps) {
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const handleCountryToggle = (country: string) => {
+    const currentCountries = data.destination_zone || [];
+    const newCountries = currentCountries.includes(country)
+      ? currentCountries.filter(c => c !== country)
+      : [...currentCountries, country];
+    onChange({ ...data, destination_zone: newCountries });
+  };
+
+  const getCountriesByZone = (zone: string) => {
+    const zoneCountries: { [key: string]: string[] } = {
+      'Europe': ['France', 'Germany', 'Spain', 'Italy', 'Netherlands', 'Belgium', 'Switzerland', 'Austria', 'Portugal', 'Greece', 'Poland', 'Czech Republic', 'Hungary', 'Romania', 'Bulgaria', 'Croatia', 'Slovakia', 'Slovenia', 'Denmark', 'Finland', 'Sweden', 'Norway', 'Ireland', 'United Kingdom', 'Estonia', 'Latvia', 'Lithuania', 'Luxembourg', 'Malta', 'Cyprus'],
+      'Amérique du Nord': ['United States', 'Canada', 'Mexico'],
+      'Amérique du Sud': ['Brazil', 'Argentina', 'Chile', 'Colombia', 'Peru', 'Venezuela', 'Ecuador', 'Bolivia', 'Paraguay', 'Uruguay'],
+      'Asie': ['China', 'Japan', 'South Korea', 'India', 'Indonesia', 'Thailand', 'Vietnam', 'Malaysia', 'Philippines', 'Singapore', 'Hong Kong', 'Taiwan'],
+      'Afrique': ['South Africa', 'Egypt', 'Morocco', 'Nigeria', 'Kenya', 'Ghana', 'Senegal', 'Tunisia', 'Algeria', 'Ivory Coast'],
+      'Océanie': ['Australia', 'New Zealand'],
+      'Moyen-Orient': ['United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Israel', 'Turkey', 'Lebanon']
+    };
+    return zoneCountries[zone] || [];
+  };
+
+  const filteredZones = predefinedOptions.basic.destinationZones.filter(zone => {
+    const countries = getCountriesByZone(zone);
+    return countries.some(country => 
+      country.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  });
+
   return (
     <div className="space-y-8">
       <InfoText>
@@ -110,6 +141,80 @@ export function BasicSection({ data, onChange, errors }: BasicSectionProps) {
         </div>
         {errors.category && (
           <p className="mt-2 text-sm text-red-600">{errors.category.join(', ')}</p>
+        )}
+      </div>
+
+      {/* Destination Zone */}
+      <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl p-6">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 bg-amber-100 rounded-lg">
+            <Globe className="w-5 h-5 text-amber-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-medium text-gray-900">Destination Zone</h3>
+            <p className="text-sm text-gray-600">Select one or more target regions</p>
+          </div>
+        </div>
+
+        <div className="mb-4">
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search className="h-5 w-5 text-gray-400" />
+            </div>
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              placeholder="Rechercher un pays..."
+            />
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          {filteredZones.map((zone) => {
+            const countries = getCountriesByZone(zone);
+            const filteredCountries = countries.filter(country => 
+              country.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            if (filteredCountries.length === 0) return null;
+
+            return (
+              <div key={zone} className="space-y-3">
+                <h4 className="text-sm font-medium text-gray-900">{zone}</h4>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                  {filteredCountries.map((country) => (
+                    <button
+                      key={country}
+                      type="button"
+                      onClick={() => handleCountryToggle(country)}
+                      className={`flex items-center gap-2 p-2 rounded-lg text-left transition-colors text-sm ${
+                        data.destination_zone?.includes(country)
+                          ? 'bg-amber-100 text-amber-700 border border-amber-200'
+                          : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
+                      }`}
+                    >
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center ${
+                        data.destination_zone?.includes(country)
+                          ? 'bg-amber-600'
+                          : 'border-2 border-gray-300'
+                      }`}>
+                        {data.destination_zone?.includes(country) && (
+                          <div className="w-2 h-2 rounded-full bg-white" />
+                        )}
+                      </div>
+                      <span className="flex-1 truncate">{country}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {errors.destination_zone && (
+          <p className="mt-2 text-sm text-red-600">{errors.destination_zone.join(', ')}</p>
         )}
       </div>
 

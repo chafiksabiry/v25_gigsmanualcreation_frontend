@@ -32,9 +32,12 @@ const sections = [
 ];
 
 const initialGigData: GigData = {
+  userId: "",
+  companyId: "",
   title: "",
   description: "",
   category: "",
+  destination_zone: [],
   callTypes: [],
   highlights: [],
   requirements: {
@@ -219,6 +222,7 @@ export function GigCreator() {
           team_territories: gigData.team.territories,
           prerequisites: [],
           call_types: gigData.callTypes,
+          destination_zone: gigData.destination_zone || [],
         })
         .select()
         .single();
