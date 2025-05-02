@@ -2,13 +2,20 @@ import React, { useState } from 'react';
 import { InfoText } from './InfoText';
 import { predefinedOptions } from '../lib/guidance';
 import { Briefcase, GraduationCap, Target, BookOpen, Brain, Globe, Search } from 'lucide-react';
+import i18n from 'i18n-iso-countries';
+import fr from 'i18n-iso-countries/langs/fr.json';
+import en from 'i18n-iso-countries/langs/en.json';
+
+// Register languages
+i18n.registerLocale(fr);
+i18n.registerLocale(en);
 
 interface BasicSectionProps {
   data: {
     title: string;
     description: string;
     category: string;
-    destination_zone: string[];
+    destination_zone: string;
     seniority: {
       level: string;
       yearsExperience: string;
@@ -21,31 +28,33 @@ interface BasicSectionProps {
 export function BasicSection({ data, onChange, errors }: BasicSectionProps) {
   const [searchTerm, setSearchTerm] = useState('');
 
-  const handleCountryToggle = (country: string) => {
-    const currentCountries = data.destination_zone || [];
-    const newCountries = currentCountries.includes(country)
-      ? currentCountries.filter(c => c !== country)
-      : [...currentCountries, country];
-    onChange({ ...data, destination_zone: newCountries });
+  const handleCountrySelect = (country: string) => {
+    onChange({ ...data, destination_zone: country });
   };
 
   const getCountriesByZone = (zone: string) => {
     const zoneCountries: { [key: string]: string[] } = {
-      'Europe': ['France', 'Germany', 'Spain', 'Italy', 'Netherlands', 'Belgium', 'Switzerland', 'Austria', 'Portugal', 'Greece', 'Poland', 'Czech Republic', 'Hungary', 'Romania', 'Bulgaria', 'Croatia', 'Slovakia', 'Slovenia', 'Denmark', 'Finland', 'Sweden', 'Norway', 'Ireland', 'United Kingdom', 'Estonia', 'Latvia', 'Lithuania', 'Luxembourg', 'Malta', 'Cyprus'],
-      'Amérique du Nord': ['United States', 'Canada', 'Mexico'],
-      'Amérique du Sud': ['Brazil', 'Argentina', 'Chile', 'Colombia', 'Peru', 'Venezuela', 'Ecuador', 'Bolivia', 'Paraguay', 'Uruguay'],
-      'Asie': ['China', 'Japan', 'South Korea', 'India', 'Indonesia', 'Thailand', 'Vietnam', 'Malaysia', 'Philippines', 'Singapore', 'Hong Kong', 'Taiwan'],
-      'Afrique': ['South Africa', 'Egypt', 'Morocco', 'Nigeria', 'Kenya', 'Ghana', 'Senegal', 'Tunisia', 'Algeria', 'Ivory Coast'],
-      'Océanie': ['Australia', 'New Zealand'],
-      'Moyen-Orient': ['United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Kuwait', 'Israel', 'Turkey', 'Lebanon']
+      'Europe': ['FR', 'DE', 'ES', 'IT', 'NL', 'BE', 'CH', 'AT', 'PT', 'GR', 'PL', 'CZ', 'HU', 'RO', 'BG', 'HR', 'SK', 'SI', 'DK', 'FI', 'SE', 'NO', 'IE', 'GB', 'EE', 'LV', 'LT', 'LU', 'MT', 'CY'],
+      'Amérique du Nord': ['US', 'CA', 'MX'],
+      'Amérique du Sud': ['BR', 'AR', 'CL', 'CO', 'PE', 'VE', 'EC', 'BO', 'PY', 'UY', 'GY', 'SR', 'TT', 'JM', 'HT', 'DO', 'CU', 'HN', 'NI', 'CR', 'PA', 'SV', 'GT', 'BZ'],
+      'Asie': ['CN', 'JP', 'KR', 'IN', 'ID', 'TH', 'VN', 'MY', 'PH', 'SG', 'HK', 'TW'],
+      'Afrique': ['ZA', 'EG', 'MA', 'NG', 'KE', 'GH', 'SN', 'TN', 'DZ', 'CI', 'AO', 'TZ', 'ZM', 'ZW', 'NA', 'MG', 'MU', 'MR', 'MZ', 'NE', 'RW', 'SC', 'SL', 'SO', 'SD', 'SZ', 'TG', 'UG'],
+      'Océanie': ['AU', 'NZ'],
+      'Moyen-Orient': ['AE', 'SA', 'QA', 'KW', 'PS', 'TR', 'LB']
     };
-    return zoneCountries[zone] || [];
+
+    return (zoneCountries[zone] || [])
+      .map(code => {
+        const name = i18n.getName(code, 'en');
+        return name ? { code, name } : null;
+      })
+      .filter((country): country is { code: string; name: string } => country !== null);
   };
 
   const filteredZones = predefinedOptions.basic.destinationZones.filter(zone => {
     const countries = getCountriesByZone(zone);
     return countries.some(country => 
-      country.toLowerCase().includes(searchTerm.toLowerCase())
+      country.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
   });
 
@@ -175,7 +184,7 @@ export function BasicSection({ data, onChange, errors }: BasicSectionProps) {
           {filteredZones.map((zone) => {
             const countries = getCountriesByZone(zone);
             const filteredCountries = countries.filter(country => 
-              country.toLowerCase().includes(searchTerm.toLowerCase())
+              country.name.toLowerCase().includes(searchTerm.toLowerCase())
             );
 
             if (filteredCountries.length === 0) return null;
@@ -186,25 +195,25 @@ export function BasicSection({ data, onChange, errors }: BasicSectionProps) {
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
                   {filteredCountries.map((country) => (
                     <button
-                      key={country}
+                      key={country.code}
                       type="button"
-                      onClick={() => handleCountryToggle(country)}
+                      onClick={() => handleCountrySelect(country.code)}
                       className={`flex items-center gap-2 p-2 rounded-lg text-left transition-colors text-sm ${
-                        data.destination_zone?.includes(country)
+                        data.destination_zone === country.code
                           ? 'bg-amber-100 text-amber-700 border border-amber-200'
                           : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
                       }`}
                     >
                       <div className={`w-4 h-4 rounded-full flex items-center justify-center ${
-                        data.destination_zone?.includes(country)
+                        data.destination_zone === country.code
                           ? 'bg-amber-600'
                           : 'border-2 border-gray-300'
                       }`}>
-                        {data.destination_zone?.includes(country) && (
+                        {data.destination_zone === country.code && (
                           <div className="w-2 h-2 rounded-full bg-white" />
                         )}
                       </div>
-                      <span className="flex-1 truncate">{country}</span>
+                      <span className="flex-1 truncate">{country.name}</span>
                     </button>
                   ))}
                 </div>
