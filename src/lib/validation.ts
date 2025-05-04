@@ -15,13 +15,13 @@ export function validateGigData(data: GigData): ValidationResult {
   // Basic Info
   if (!data.title?.trim()) {
     errors.basic = [...(errors.basic || []), 'Title is required'];
-  } else if (data.title.length < 10) {
+  } else if (data.title.length < 3) {
     errors.basic = [...(errors.basic || []), 'Title must be at least 10 characters long'];
   }
 
   if (!data.description?.trim()) {
     errors.basic = [...(errors.basic || []), 'Description is required'];
-  } else if (data.description.length < 50) {
+  } else if (data.description.length < 3) {
     errors.basic = [...(errors.basic || []), 'Description must be at least 50 characters long'];
   }
 
