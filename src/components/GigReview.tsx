@@ -114,6 +114,8 @@ export function GigReview({
         text: "Gig published successfully!",
         icon: "success",
         confirmButtonText: "Great!",
+      }).then(() => {
+        window.location.href = "/gigs";
       });
     } catch (error) {
       // Gestion des erreurs, qu'elles viennent du serveur ou du réseau
