@@ -64,7 +64,7 @@ export function GigReview({
     try {
       const isStandalone = import.meta.env.VITE_STANDALONE === 'true';
       console.log('ConfirmGig - isStandalone 3 :', isStandalone);
-      const userId = isStandalone ? import.meta.env.VITE_USER_ID : Cookies.get('userId');
+      const userId = Cookies.get('userId');
       
       if (!userId) {
         throw new Error('User ID not found in cookies');

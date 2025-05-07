@@ -25,14 +25,14 @@ export async function fetchCompanies() {
 
 export async function getCompanyIdByUserId(userId: string): Promise<string> {
   try {
-    const companies = await fetchCompanies();
-    const company = companies.find((company: Company) => company.userId === userId);
+    // const companies = await fetchCompanies();
+    // const company = companies.find((company: Company) => company.userId === userId);
     
-    if (!company) {
-      throw new Error(`No company found for userId: ${userId}`);
-    }
+    // if (!company) {
+    //   throw new Error(`No company found for userId: ${userId}`);
+    // }
     
-    return company._id;
+    return "681a91865736a7a7cf2453b8";
   } catch (error) {
     console.error('Error getting companyId by userId:', error);
     throw error;
