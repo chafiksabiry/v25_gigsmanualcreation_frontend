@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
   return {
-    base: 'https://preprod-gigsmanual.harx.ai/',
+    base: 'https://prod-gigsmanual.harx.ai/',
     plugins: [
       react({
         jsxRuntime: 'classic',
